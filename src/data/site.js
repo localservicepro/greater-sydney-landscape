@@ -21,7 +21,6 @@ export const business = {
   instagram: 'https://www.instagram.com/greatersydneylandscapes/',
   youtube: 'https://www.youtube.com/@GreaterSydneyLandscapes',
   gscVerification: 'fQxsf-ponBWTXXJdXBfDdAn5suhZUgOdvTtrOFo_O3o',
-  ghlTrackingId: 'tk_5987fdfaee534a7aa664816fa84b7e3b',
   hours: [
     { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '07:00', closes: '17:00' },
     { days: ['Saturday'], opens: '07:00', closes: '14:00' },

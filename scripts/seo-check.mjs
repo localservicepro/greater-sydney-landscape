@@ -34,7 +34,11 @@ for (const f of files.sort()) {
   if (badSchema) issues.push(`${badSchema} invalid JSON-LD`), hard++;
   if (broken.length) issues.push(`broken links: ${broken.join(', ')}`), hard++;
   if (tokens.length) issues.push(`leftover tokens: ${tokens.join(',')}`), hard++;
-  if (!html.includes('data-tracking-id="tk_')) issues.push('tracking script missing'), hard++;
+  if (/external-tracking\.js|data-tracking-id|leadconnectorhq\.com\/(?:widget\/form|js\/form_embed)|msgsndr\.com\/js\/form_embed/.test(html)) issues.push('CRM tracking script or form embed present'), hard++;
+  for (const f of html.match(/<form\b[^>]*data-quote-form[^>]*>/g) || []) {
+    if (!f.includes('action="https://app.salesbrain.com.au/api/lead/') || !f.includes('enctype="multipart/form-data"')) issues.push('quote form not posting to Sales Brain'), hard++;
+  }
+  if (/data-quote-form/.test(html) && !['name="source_page"', 'name="redirect"', 'name="_hp_url"'].every((n) => html.includes(n))) issues.push('quote form missing hidden fields'), hard++;
   const kw = rel === 'index.html' ? 'lawn mowing' : null;
   const kwCount = kw ? (text.match(new RegExp(kw, 'g')) || []).length : null;
   console.log(`${rel.padEnd(38)} words ${String(words).padStart(5)} | title ${String(title.length).padStart(2)} | desc ${String(desc.length).padStart(3)} | imgs ${String(imgs.length).padStart(2)} | schema ${types.join('+')}${kw ? ` | "${kw}" x${kwCount} (${(kwCount * 2 / words * 100).toFixed(2)}%)` : ''}${issues.length ? '\n   !! ' + issues.join('; ') : ''}`);

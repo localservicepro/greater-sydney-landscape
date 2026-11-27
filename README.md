@@ -34,7 +34,7 @@ Works on Netlify (`netlify.toml`), Vercel (`vercel.json`) or any static host tha
 
 ## Forms / CRM
 
-The quote form posts nothing itself. The GoHighLevel external-tracking script (`tk_5987fdfaee534a7aa664816fa84b7e3b`) is loaded in `<head>` on every page and captures submissions from the DOM; the page then redirects to `/thank-you/`. Field names map to the CRM contact fields:
+The quote form posts (`multipart/form-data`) to Sales Brain's lead endpoint (`https://app.salesbrain.com.au/api/lead/aac00aaa-64d4-4ded-9907-68915b1522d0`), which puts each lead into the client's GoHighLevel account (fields mapped, Lead Source and contact source set). Hidden fields: `source_page`, `redirect` (`https://www.greatersydneylandscapes.com.au/thank-you/`) and the honeypot `_hp_url`. With JS the form is validated and sent with `fetch` (`Accept: application/json`), then the visitor goes to `/thank-you/?name=<first name>`; without JS the endpoint redirects there itself. The GHL external-tracking script was removed (Nov 2026); do not add it back. Field names map to the CRM contact fields:
 
 `full_name`, `email`, `phone`, `property_address`, `property_size`, `service_needed`, `job_notes`.
 

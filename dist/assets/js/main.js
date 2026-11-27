@@ -114,8 +114,9 @@
   }
 
   /* ---------- Quote form ----------
-     The GHL external-tracking script captures the submission from the DOM; we validate, let the
-     tracking listener run on the same submit event, then redirect to the thank-you page. */
+     Posts (multipart) to Sales Brain's lead endpoint, which files the lead in the CRM. With JS we
+     validate, send the same FormData with fetch, then go to the thank-you page; on a network error
+     we fall back to a normal submit (the endpoint redirects to /thank-you/ itself). */
   var form = d.querySelector('form[data-quote-form]');
   if (form) {
     var fields = ['full_name', 'email', 'phone', 'service_needed'];
@@ -142,9 +143,13 @@
           service: form.elements['service_needed'].value
         }));
       } catch (err) { /* storage unavailable */ }
-      var go = function () { w.location.assign(form.getAttribute('data-redirect') || '/thank-you/'); };
-      // Give the tracking script's own submit listener time to send its beacon.
-      setTimeout(go, 700);
+      var first = form.elements['full_name'].value.trim().split(' ')[0];
+      var thanks = (form.getAttribute('data-redirect') || '/thank-you/') + (first ? '?name=' + encodeURIComponent(first) : '');
+      var fallback = function () { btn.disabled = false; HTMLFormElement.prototype.submit.call(form); };
+      if (!w.fetch || !w.FormData) { fallback(); return; }
+      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        .then(function (res) { if (!res.ok) throw new Error('lead ' + res.status); w.location.assign(thanks); })
+        .catch(fallback);
     });
     fields.forEach(function (name) {
       var input = form.elements[name];
@@ -156,8 +161,10 @@
   var thanksName = d.querySelector('[data-thanks-name]');
   if (thanksName) {
     try {
+      var qName = new URLSearchParams(w.location.search).get('name');
       var lead = JSON.parse(sessionStorage.getItem('gsl_lead') || 'null');
-      if (lead && lead.name) thanksName.textContent = 'Thanks, ' + lead.name + '.';
+      var nm = (qName && qName.trim()) || (lead && lead.name);
+      if (nm) thanksName.textContent = 'Thanks, ' + nm.slice(0, 40) + '.';
     } catch (err) { /* ignore */ }
   }
 

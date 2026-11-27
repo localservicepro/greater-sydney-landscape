@@ -248,7 +248,7 @@ export function render({ generated }) {
         <div class="info-row"><div class="ico">${strokeIcon('clock')}</div><div><strong>Hours</strong><table class="hours-table">${business.hoursDisplay.map(([d, h]) => `<tr><td>${d}</td><td>${h}</td></tr>`).join('')}</table></div></div>
       </div>
     </div>
-    <div class="reveal" data-d="2">${quoteForm()}</div>
+    <div class="reveal" data-d="2">${quoteForm({ sourcePage: '/' })}</div>
   </div>
 </section>
 ${ctaBand({ heading: 'Need a quote for lawn mowing in Sydney this week?', sub: 'Send us the address and we will come back with a fixed price and the next available slot on our round.' })}

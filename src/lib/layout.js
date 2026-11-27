@@ -181,8 +181,13 @@ export const ctaBand = ({ heading = 'Ready for a lawn you don’t have to think 
     </div>
   </section>`;
 
-export const quoteForm = ({ heading = 'Get a free quote', note = 'Tell us about the property and what needs doing. We reply within one business day, usually sooner.' } = {}) => `
-  <form class="quote-form" id="quote" data-quote-form data-redirect="/thank-you/" method="post" action="/thank-you/" novalidate>
+// Leads post to Sales Brain, which files them in the client's CRM (fields mapped, Lead Source set).
+export const LEAD_ACTION = 'https://app.salesbrain.com.au/api/lead/aac00aaa-64d4-4ded-9907-68915b1522d0';
+export const quoteForm = ({ heading = 'Get a free quote', note = 'Tell us about the property and what needs doing. We reply within one business day, usually sooner.', sourcePage = '/' } = {}) => `
+  <form class="quote-form" id="quote" data-quote-form data-redirect="/thank-you/" method="post" action="${LEAD_ACTION}" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="source_page" value="${esc(sourcePage)}">
+    <input type="hidden" name="redirect" value="${business.url}/thank-you/">
+    <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="_hp_url">Leave this empty</label><input id="_hp_url" type="text" name="_hp_url" tabindex="-1" autocomplete="off"></div>
     <h3>${esc(heading)}</h3>
     <p class="form-note">${esc(note)}</p>
     <div class="form-grid">
@@ -366,7 +371,6 @@ export function page({ path: p, title, description, body, schema = [], light = f
 ${preloadImage ? imgPreload(preloadImage) : ''}
 <link rel="stylesheet" href="/assets/css/main.css?v=${CSS_V}">
 ${ld.map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join('\n')}
-<script src="https://link.msgsndr.com/js/external-tracking.js" data-tracking-id="${business.ghlTrackingId}"> </script>
 </head>
 <body>
 ${header({ light, current })}
